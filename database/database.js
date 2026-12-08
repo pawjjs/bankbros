@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS Pokoje (
     min_graczy INTEGER DEFAULT 1,
     max_graczy INTEGER DEFAULT 8,
     max_rund INTEGER NOT NULL DEFAULT 5,
-    runda INTEGER DEFAULT 0,
+    runda INTEGER DEFAULT 1,
     FOREIGN KEY (wlasciciel_id) REFERENCES Uzytkownicy(id) ON DELETE CASCADE
 )STRICT;
 
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS Pokoje (
 `);
 
 db.exec(`
-  INSERT INTO Uzytkownicy (id, email, password)
+  INSERT OR IGNORE INTO Uzytkownicy (id, email, password)
   VALUES (1, 'test@test.pl', 'haslo1234');
 `);
 
