@@ -3,6 +3,7 @@ import swaggerUi from "swagger-ui-express";
 import swaggerJsdoc from "swagger-jsdoc";
 import {WebSocketServer} from "ws";
 import Http from "http";
+import db from './database/database.js';
 
 const app = express();
 const port = 3000;
@@ -31,8 +32,6 @@ app.use(
 );
 
 
-let idg = 1;
-
 class karta_biała {
     constructor() {
         this.treść = ""
@@ -45,31 +44,7 @@ class karta_czarna {
     }
 }
 
-class gracz {
-    constructor(nazwa) {
-        this.id = idg++;
-        this.nazwa = nazwa;
-        this.punkty = 0;
-        this.karty = [];
-        this.rola = "gracz";
-        this.wlasciciel = false;
-    }
-}
-
-class pokoj {
-    constructor(id) {
-        this.id = id;
-        this.minliczbaGraczy = 1;//zmienic na 4 po testach
-        this.maxliczbaGraczy = 8;
-        this.gracze = [];
-        this.status = "oczekujaca";
-        this.maxRund = 5;//do testow na stale, pozniej ustawia wlasciciel
-        this.runda = 0;
-    }
-};
-const pokoje = [];
 const AU = {};
-let id = 1;
 /**
  * @openapi
  * /:
@@ -92,13 +67,20 @@ app.get('/', (req, res) => {
  *         description: OK
  */
 app.get('/gra/new', (req, res) => {
-    const nowyPokoj = new pokoj(id++);
-    pokoje.push(nowyPokoj);
-    const nazwaW = req.query.nazwa || `Gracz${nowyPokoj.gracze.length + 1}`;
-    const wlasciciel = new gracz(`${nazwaW} (Właściciel)`);
-    wlasciciel.wlasciciel = true;
-    nowyPokoj.gracze.push(wlasciciel);
-    res.send(`Tworzenie nowej gry, id=${nowyPokoj.id}`);
+    //pozniej zmienic na id z sesji
+    const wlascicielId = 1;
+    const insert = db.prepare("INSERT INTO Pokoje (wlasciciel_id) VALUES (?)");
+    const result = insert.run(wlascicielId);
+    const nrPokoju = result.lastInsertRowid;
+    const iloscGraczy= db.prepare("SELECT COUNT(*) as count FROM Gracze WHERE pokoj_id = ?").get(nrPokoju).count;
+    const nazwaW = req.query.nazwa || `Gracz${iloscGraczy + 1}`;
+
+   const insertGracz = db.prepare(`
+        INSERT INTO Gracze (uzytkownik_id, pokoj_id, nazwa, wlasciciel)
+        VALUES (?, ?, ?, 1)
+    `);
+    insertGracz.run(wlascicielId, nrPokoju, nazwaW);
+    res.send(`Tworzenie nowej gry, pokój ${nrPokoju}`);
 });
 
 wss.on('connection', (client) => {
@@ -198,6 +180,7 @@ wss.on('connection', (client) => {
             }
         }
     });
+});
 // trzeba dodac parametry do dokumentacji swaggera - id w path i ?nazwa gracza w query
     /**
      * @openapi
