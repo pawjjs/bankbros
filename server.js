@@ -4,12 +4,33 @@ import swaggerJsdoc from "swagger-jsdoc";
 import {WebSocketServer} from "ws";
 import Http from "http";
 import db from './database/database.js';
+import jwt from 'jsonwebtoken'
+import dotenv from 'dotenv'
+dotenv.config()
 const app = express();
 const port = 3000;
 const server = Http.createServer(app);
-const wss = new WebSocketServer({server});
+const wss = new WebSocketServer({noServer: true});
 
 app.use(express.static("public"));
+app.use(express.json());
+app.post("/login", async (req, res) => {
+    console.log(req.body);
+    const accessToken = jwt.sign(
+        {
+            email: req.body.email,
+            password: req.body.password,
+            role: "zalogowany"
+        },
+        process.env.JWT_SECRET,
+        {
+            algorithm: "HS256",
+            subject: String(8),
+            expiresIn: "15m"
+        }
+    );
+    res.send('<h1>dziala elegancko</h1>');
+})
 
 const swaggerSpec = swaggerJsdoc({
     definition: {
@@ -59,7 +80,7 @@ app.get('/gra/new', (req, res) => {
     const insert = db.prepare("INSERT INTO Pokoje (wlasciciel_id) VALUES (?)");
     const result = insert.run(wlascicielId);
     const nrPokoju = result.lastInsertRowid;
-    
+
     res.send(`Tworzenie nowej gry, pokój ${nrPokoju}`);
 });
 
@@ -152,7 +173,7 @@ wss.on('connection', (client) => {
             }
             const nowaRunda = naszpokoj.runda + 1;
             const gracze = db.prepare("SELECT * FROM Gracze WHERE pokoj_id = ?").all(naszpokoj.id);
-            
+
             if (nowaRunda > naszpokoj.max_rund) {
                 const aktualizacjastatusu = db.prepare("UPDATE Pokoje SET status = 'zakończona', runda = ? WHERE id = ?");
                 const result = aktualizacjastatusu.run(nowaRunda, naszpokoj.id);
