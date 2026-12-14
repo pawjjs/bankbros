@@ -9,6 +9,7 @@ const port = 3000;
 const server = Http.createServer(app);
 const wss = new WebSocketServer({server});
 
+app.use(express.static("public"));
 
 const swaggerSpec = swaggerJsdoc({
     definition: {
@@ -40,9 +41,9 @@ const AU = {};
  *       200:
  *         description: OK
  */
-app.get('/', (req, res) => {
-    res.send('<h1>Witaj na naszej stronie</h1>');
-});
+// app.get('/', (req, res) => {
+//     res.send('<h1>Witaj na naszej stronie</h1>');
+// });
 /**
  * @openapi
  * /gra/new:
