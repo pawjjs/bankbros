@@ -15,21 +15,34 @@ const wss = new WebSocketServer({noServer: true});
 app.use(express.static("public"));
 app.use(express.json());
 app.post("/login", async (req, res) => {
+    const {email,password} = req.body;
+    const user = db.prepare("SELECT * FROM Uzytkownicy WHERE email=?").get(email);
+
+    if(!user || user.password != password){
+        return res.status(401).send("Zle dane logowania")
+    }
+
     console.log(req.body);
     const accessToken = jwt.sign(
         {
-            email: req.body.email,
-            password: req.body.password,
+            id: user.id,
+            email: user.email,
             role: "zalogowany"
         },
         process.env.JWT_SECRET,
         {
             algorithm: "HS256",
-            subject: String(8),
+            subject: String(user.id),
             expiresIn: "15m"
         }
     );
-    res.send('<h1>dziala elegancko</h1>');
+    res.json({accessToken})
+    // res.send('<h1>dziala elegancko</h1>');
+
+//     Na hoppscotch do testowania uzyc tego konta
+//     test@test.pl
+//     haslo1234
+
 })
 
 const swaggerSpec = swaggerJsdoc({

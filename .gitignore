@@ -124,7 +124,7 @@ Desktop.ini
 *.db-wal
 *.db-shm
 *.db-journal
-#
-Alternatywne rozszerzenia
+
+#Alternatywne rozszerzenia
 *.sqlite
 *.sqlite3
