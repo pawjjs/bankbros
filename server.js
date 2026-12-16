@@ -18,11 +18,12 @@ app.post("/login", async (req, res) => {
     const {email,password} = req.body;
     const user = db.prepare("SELECT * FROM Uzytkownicy WHERE email=?").get(email);
 
+    // hashowanie tu dodac potem
+    // argonem2 chyba?
     if(!user || user.password != password){
         return res.status(401).send("Zle dane logowania")
     }
 
-    console.log(req.body);
     const accessToken = jwt.sign(
         {
             id: user.id,

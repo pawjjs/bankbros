@@ -49,14 +49,14 @@ nav{
     gap: 15px;
     font-size: 1.1rem;
 }
-a{
+a, #logout{
     text-decoration: none;
     color: white;
     display: inline-block;
     transition: transform 0.2s ease;
 }
 
-a:hover{
+a:hover, #logout:hover{
     color: gray;
     transform: scale(1.01);
 }
