@@ -3,16 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <title>Title</title>
-    <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link href="/output.css" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <nav>
-            <div id="logo"><h1>KARTY PRZECIWKO LUDZKOŚCI</h1></div>
+        <nav class="font-luckiest">
+            <div id="logo">
+	            <h1 class="text-3xl font-bold">KARTY PRZECIWKO LUDZKOŚCI</h1>
+            </div>
             <div id="info">
 	            <div id="my_profile">
 		            <a href="my_profile.html"><i class="bi bi-person-circle"></i> Mój profil</a>
@@ -22,12 +25,25 @@
         </nav>
     </header>
 
-    <main>
-
+    <main class="flex items-center justify-center">
+		<form id="login-container" class="flex flex-col gap-3 bg-[#0b0e1d] p-6 w-full max-w-[400px] rounded border border-zinc-900 shadow-[0px_0px_37px_4px_rgba(7,_10,_15,_0.8)]">
+			<h2 class="text-2xl font-bold text-center p-2">Logowanie</h2>
+			<input type="email" id="email" placeholder="adam@malysz.pl" required class="bg-[#12172f] p-2 rounded border-2 border-zinc-800">
+			<input type="password" id="password" placeholder="skocznia1234" required class="bg-[#12172f] p-2 rounded border-2 border-zinc-800">
+			<button type="submit" class=" border-2 rounded border-[#12172f] font-medium px-4 py-2.5 focus:outline-none cursor-pointer hover:bg-[#12172f] hover:border-[#5c79b9]">Zaloguj sie</button>
+		</form>
     </main>
 
-    <footer>
+    <footer class="font-luckiest">
 	    <p id="copyright">&copy; 2026 Copyright: BANKBROS</p>
     </footer>
+
+	<script>
+		const userInfo = document.getElementById("info")
+
+		userInfo.style.display = "none";
+	// 	userInfo.style.display = zalogowany ? "" : "none" <- jak sie ogarnie ten token
+
+	</script>
 </body>
 </html>
