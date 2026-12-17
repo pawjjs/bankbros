@@ -22,7 +22,7 @@
 					<i class="bi bi-person-circle"></i> Mój profil</a>
 			</div>
 			<button type="button" id="logout" class="cursor-pointer">
-					<i class="bi bi-escape"></i> Wyloguj się
+				<i class="bi bi-escape"></i> Wyloguj się
 			</button>
 
 		</div>
@@ -30,16 +30,33 @@
 </header>
 
 <main class="flex items-center justify-center">
+<!--	<form class="flex flex-col gap-3 bg-[#0b0e1d] p-6 w-full max-w-[400px] rounded border border-zinc-900 shadow-[0px_0px_37px_4px_rgba(7,_10,_15,_0.8)]"-->
+<!--	      id="login-container">-->
+<!--		<h2 class="text-2xl font-bold text-center p-2">Logowanie</h2>-->
+<!--		<input class="bg-[#12172f] p-2 rounded border-2 border-zinc-800" id="email" placeholder="adam@malysz.pl"-->
+<!--		       required-->
+<!--		       type="email">-->
+<!--		<input class="bg-[#12172f] p-2 rounded border-2 border-zinc-800" id="password" placeholder="skocznia1234"-->
+<!--		       required-->
+<!--		       type="password">-->
+<!--		<button class=" border-2 rounded border-[#12172f] font-medium px-4 py-2.5 focus:outline-none cursor-pointer hover:bg-[#12172f] hover:border-[#5c79b9]"-->
+<!--		        type="submit">-->
+<!--			Zaloguj sie-->
+<!--		</button>-->
+<!--		<span class="text-red-500 text-center" id="errorLogin">!!! Bledne dane !!!</span>-->
+<!--	</form>-->
 	<form class="flex flex-col gap-3 bg-[#0b0e1d] p-6 w-full max-w-[400px] rounded border border-zinc-900 shadow-[0px_0px_37px_4px_rgba(7,_10,_15,_0.8)]"
-	      id="login-container">
-		<h2 class="text-2xl font-bold text-center p-2">Logowanie</h2>
-		<input class="bg-[#12172f] p-2 rounded border-2 border-zinc-800" id="email" placeholder="adam@malysz.pl" required
+	      id="register-container">
+		<h2 class="text-2xl font-bold text-center p-2">Zarejestruj sie</h2>
+		<input class="bg-[#12172f] p-2 rounded border-2 border-zinc-800" id="email" placeholder="adam@malysz.pl"
+		       required
 		       type="email">
-		<input class="bg-[#12172f] p-2 rounded border-2 border-zinc-800" id="password" placeholder="skocznia1234" required
+		<input class="bg-[#12172f] p-2 rounded border-2 border-zinc-800" id="password" placeholder="skocznia1234"
+		       required
 		       type="password">
 		<button class=" border-2 rounded border-[#12172f] font-medium px-4 py-2.5 focus:outline-none cursor-pointer hover:bg-[#12172f] hover:border-[#5c79b9]"
 		        type="submit">
-			Zaloguj sie
+			Zarejestruj sie
 		</button>
 		<span class="text-red-500 text-center" id="errorLogin">!!! Bledne dane !!!</span>
 	</form>
@@ -72,6 +89,7 @@
 		e.preventDefault();
 		const email = document.getElementById("email").value;
 		const password = document.getElementById("password").value;
+		errorLogin.style.display = "none"
 
 		const response = await fetch("/login", {
 			method: "POST",
@@ -91,7 +109,7 @@
 	logoutBtn.addEventListener("click", e => {
 		accessToken = null;
 		aktualizuj();
-	// 	dodac zeby po wylogowaniu sie resetowalo pola email i haslo
+		loginContainer.reset()
 	})
 	aktualizuj()
 

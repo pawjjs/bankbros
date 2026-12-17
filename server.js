@@ -46,6 +46,25 @@ app.post("/login", async (req, res) => {
 
 })
 
+app.post("/register", async (req, res) => {
+    const {email, password} = req.body;
+
+    if(!email || !password) {
+        return res.status(401).send("Podaj dane do rejestracji")
+    }
+
+    const goodEmail = email.trim().toLowerCase()
+
+    const isExisting = db.prepare("SELECT id FROM Uzytkownicy WHERE email=?").get(goodEmail)
+
+    if(isExisting){
+        res.status(401).send("Juz istnieje taki uzytkownik")
+    }
+
+    const addUser = db.prepare("INSERT INTO Uzytkownicy (email, password) VALUES(?,?)").run(goodEmail, password);
+    res.status(201).send("Utworzono uzytkownika")
+})
+
 const swaggerSpec = swaggerJsdoc({
     definition: {
         openapi: "3.2.1",
