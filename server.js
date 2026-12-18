@@ -14,14 +14,15 @@ const wss = new WebSocketServer({noServer: true});
 
 app.use(express.static("public"));
 app.use(express.json());
+
 app.post("/login", async (req, res) => {
     const {email,password} = req.body;
-    const user = db.prepare("SELECT * FROM Uzytkownicy WHERE email=?").get(email);
 
-    // hashowanie tu dodac potem
-    // argonem2 chyba?
+    const goodEmail = email.trim().toLowerCase()
+    const user = db.prepare("SELECT * FROM Uzytkownicy WHERE email=?").get(goodEmail);
+
     if(!user || user.password != password){
-        return res.status(401).send("Zle dane logowania")
+        return res.status(401).json({error: "Zle dane logowania"})
     }
 
     const accessToken = jwt.sign(
@@ -38,31 +39,28 @@ app.post("/login", async (req, res) => {
         }
     );
     res.json({accessToken})
-    // res.send('<h1>dziala elegancko</h1>');
-
-//     Na hoppscotch do testowania uzyc tego konta
-//     test@test.pl
-//     haslo1234
-
 })
 
 app.post("/register", async (req, res) => {
     const {email, password} = req.body;
 
     if(!email || !password) {
-        return res.status(401).send("Podaj dane do rejestracji")
+        return res.status(401).json({error:"Podaj dane do rejestracji"})
+    }
+
+    if(password.length < 6){
+        return res.status(401).json({error:"Haslo min 6 znakow"})
     }
 
     const goodEmail = email.trim().toLowerCase()
-
     const isExisting = db.prepare("SELECT id FROM Uzytkownicy WHERE email=?").get(goodEmail)
 
     if(isExisting){
-        res.status(401).send("Juz istnieje taki uzytkownik")
+        return res.status(401).json({error:"Juz istnieje taki uzytkownik!"})
     }
 
-    const addUser = db.prepare("INSERT INTO Uzytkownicy (email, password) VALUES(?,?)").run(goodEmail, password);
-    res.status(201).send("Utworzono uzytkownika")
+    db.prepare("INSERT INTO Uzytkownicy (email, password) VALUES(?,?)").run(goodEmail, password);
+    res.status(201).json({message:"Utworzono uzytkownika"})
 })
 
 const swaggerSpec = swaggerJsdoc({
